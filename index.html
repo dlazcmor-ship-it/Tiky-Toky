@@ -1,0 +1,222 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiky Toky</title>
+
+
+<style>
+body { margin:0; font-family:Arial; background:#000; color:#fff; }
+
+
+header {
+  background:linear-gradient(90deg,#69c0ff,#ff2d95);
+  padding:20px;
+  text-align:center;
+  position:sticky;
+  top:0;
+}
+
+
+#searchInput {
+  margin-top:10px;
+  padding:10px;
+  width:60%;
+  max-width:400px;
+  border-radius:5px;
+  border:none;
+}
+
+
+.container { padding:20px; }
+
+
+.upload-box {
+  background:#111;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:20px;
+}
+
+
+.upload-box input, .upload-box select, .upload-box button {
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:5px;
+  border:none;
+}
+
+
+.upload-box button {
+  background:linear-gradient(90deg,#69c0ff,#ff2d95);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+
+.video-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:15px;
+}
+
+
+.video-card {
+  background:#222;
+  padding:10px;
+  border-radius:10px;
+}
+
+
+.video-card iframe {
+  width:100%;
+  height:200px;
+  border-radius:10px;
+  border:none;
+}
+
+
+#noResults {
+  color:#ff4d4d;
+  text-align:center;
+  margin-top:20px;
+  display:none;
+}
+</style>
+</head>
+
+
+<body>
+
+
+<header>
+  <h1>Tiky Toky</h1>
+  <input type="text" id="searchInput" placeholder="Buscar videos...">
+</header>
+
+
+<div class="container">
+
+
+<div class="upload-box">
+  <h3>Subir video (YouTube)</h3>
+  <input id="titleInput" placeholder="Título">
+  <input id="descInput" placeholder="Descripción">
+  <select id="catInput">
+    <option>Música</option>
+    <option>Deportes</option>
+    <option>Cocina</option>
+    <option>Gaming</option>
+  </select>
+  <input id="urlInput" placeholder="URL de YouTube">
+  <button onclick="addVideo()">Subir video</button>
+</div>
+
+
+<div class="video-grid" id="videoGrid"></div>
+<div id="noResults">No se encontraron videos.</div>
+
+
+</div>
+
+
+<script>
+let videos = [
+  {
+    title: "Video musical",
+    description: "Ejemplo funcional",
+    category: "Música",
+    embed: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+  }
+];
+
+
+function getEmbed(url) {
+  if (url.includes("watch?v=")) {
+    return "https://www.youtube.com/embed/" + url.split("watch?v=")[1];
+  }
+  if (url.includes("youtu.be/")) {
+    return "https://www.youtube.com/embed/" + url.split("youtu.be/")[1];
+  }
+  return url;
+}
+
+
+function renderVideos(list) {
+  const grid = videoGrid;
+  grid.innerHTML = "";
+
+
+  if (list.length === 0) {
+    noResults.style.display = "block";
+    return;
+  } else {
+    noResults.style.display = "none";
+  }
+
+
+  list.forEach(v => {
+    const card = document.createElement("div");
+    card.className = "video-card";
+    card.innerHTML = `
+      <iframe src="${v.embed}" allowfullscreen></iframe>
+      <h3>${v.title}</h3>
+      <p>${v.category}</p>
+      <p>${v.description}</p>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+
+function addVideo() {
+  const title = titleInput.value.trim();
+  const desc = descInput.value.trim();
+  const cat = catInput.value;
+  const url = urlInput.value.trim();
+
+
+  if (!title || !desc || !url) {
+    alert("Completa todos los campos");
+    return;
+  }
+
+
+  videos.unshift({
+    title,
+    description: desc,
+    category: cat,
+    embed: getEmbed(url)
+  });
+
+
+  renderVideos(videos);
+
+
+  titleInput.value = "";
+  descInput.value = "";
+  urlInput.value = "";
+}
+
+
+searchInput.addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  renderVideos(
+    videos.filter(v =>
+      v.title.toLowerCase().includes(q) ||
+      v.description.toLowerCase().includes(q) ||
+      v.category.toLowerCase().includes(q)
+    )
+  );
+});
+
+
+renderVideos(videos);
+</script>
+
+
+</body>
+</html>
